@@ -235,6 +235,12 @@ def check_criteria_detail():
   text = extract_text(img)
   return text
 
+# Get credit from claw event
+def check_credit():
+  img = enhanced_screenshot(constants.CLAW_EVENT_REGION)
+  text = extract_text(img)
+  return text
+
 def check_skill_pts():
   img = enhanced_screenshot(constants.SKILL_PTS_REGION)
   text = extract_number(img)
