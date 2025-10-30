@@ -420,23 +420,20 @@ def career_lobby():
     if click(boxes=matches["retry"]):
       continue
     if matches["claw_credit"]:
-      if not state.USE_CLAW_MACHINE:
-        # DO NOTHING
-        return True
 
       # This will pick the nearest plushie to avoid getting stuck
       # adjust the timer for your preference. duration in milliseconds
       credits = check_credit()
       if credits == "CREDIT 3":
-        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 1 found.", duration_ms=state.CLAW_1_TIMER)
+        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 1 found.", duration_ms=1588)
         sleep(5)
         continue
       if credits == "CREDIT 2":
-        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 2 found.", duration_ms=state.CLAW_2_TIMER)
+        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 2 found.", duration_ms=900)
         sleep(5)
         continue
       if credits == "CREDIT 1":
-        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 3 found.", duration_ms=state.CLAW_3_TIMER)
+        click_and_hold(img="assets/buttons/claw_btn.png", text="Claw 3 found.", duration_ms=588)
         sleep(5)
         continue
     if matches["claw_result"]:
