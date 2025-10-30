@@ -224,11 +224,14 @@ def do_something(results):
 # helper functions
 def decide_race_for_goal(year, turn, criteria, keywords):
   no_race = False, None
-  # Check if goals is not met criteria AND it is not Pre-Debut AND turn is less than 10 AND Goal is already achieved
+  # Stop if Pre-Debut
   if year == "Junior Year Pre-Debut":
     return no_race
-  if turn >= 10:
+  
+    # Stop if have more than 10 turns and doesn't need to rerun Maiden race
+  if turn >= 10 and "Maiden" not in criteria:
     return no_race
+  
   criteria_text = criteria or ""
   if any(word in criteria_text for word in keywords):
     info("Criteria word found. Trying to find races.")
@@ -244,6 +247,14 @@ def decide_race_for_goal(year, turn, criteria, keywords):
           best_race = filter_races_by_aptitude(race_list, state.APTITUDES)
           return True, best_race["name"]
       else:
+        schedule_race, schedule_turn = get_nearest_scheduled_race()
+        if schedule_race:
+          if schedule_turn == 0:
+            return True, schedule_race
+          else:
+            if schedule_turn < turn:
+              info("Race {schedule_race} is in {schedule_turn} turns, skipping race for now.")
+              return no_race
         return False, "any"
     else:
       # if there's no specialized goal, just do any race
@@ -271,3 +282,43 @@ def filter_races_by_aptitude(race_list, aptitudes):
   # sort best → worst by score, then fans
   results.sort(key=lambda x: (x[0], x[1]), reverse=True)
   return results[0][2]
+
+def get_nearest_scheduled_race():
+  year_parts = check_current_year().split(" ")
+  current_year = year_parts[0]
+  current_date = f"{year_parts[2]} {year_parts[3]}"
+  date_index = constants.DATE_ARRAY.index(current_date)
+  total_dates = len(constants.DATE_ARRAY)
+
+  year_order = {
+    "Junior Year": 0,
+    "Classic Year": 1,
+    "Senior Year": 2,
+  }
+
+  current_year_order = year_order[current_year]
+
+  # Flatten sorted races (already in order)
+  all_races = [r for races in state.RACE_SCHEDULE.values() for r in races]
+
+  # Find the first race that happens after current date
+  for race in all_races:
+    race_year_order = year_order[race["year"]]
+    race_index = constants.DATE_ARRAY.index(race["date"])
+
+    if race_year_order < current_year_order:
+        continue  # skip past years
+
+    if race_year_order == current_year_order and race_index < date_index:
+        continue  # skip earlier races in same year
+
+    # Calculate turn difference
+    if race_year_order == current_year_order:
+        turns = race_index - date_index
+    else:
+        turns = (race_year_order - current_year_order) * total_dates - date_index + race_index
+
+    return race, turns
+
+  # No upcoming race found
+  return None, None

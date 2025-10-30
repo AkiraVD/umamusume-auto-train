@@ -67,10 +67,11 @@ def reload_config():
   CONFIG_NAME = config["config_name"]
   USE_OPTIMAL_EVENT_CHOICE = config["event"]["use_optimal_event_choice"]
   EVENT_CHOICES = config["event"]["event_choices"]
-  USE_CLAW_MACHINE = config["claw_machine"]["use_claw_machine"]
-  CLAW_1_TIMER = config["claw_machine"]["claw_1_timer"]
-  CLAW_2_TIMER = config["claw_machine"]["claw_2_timer"]
-  CLAW_3_TIMER = config["claw_machine"]["claw_3_timer"]
+  USE_CLAW_MACHINE = config.get("claw_machine", {}).get("use_claw_machine", True) or True
+  CLAW_1_TIMER = config.get("claw_machine", {}).get("claw_1_timer", 1599) or 1599
+  CLAW_2_TIMER = config.get("claw_machine", {}).get("claw_2_timer", 900) or 900
+  CLAW_3_TIMER = config.get("claw_machine", {}).get("claw_3_timer", 599) or 599
+
 
 
 # Get Stat
