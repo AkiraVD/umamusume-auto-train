@@ -38,7 +38,7 @@ def reload_config():
   global PRIORITIZE_G1_RACE, CANCEL_CONSECUTIVE_RACE, STAT_CAPS, IS_AUTO_BUY_SKILL, SKILL_PTS_CHECK, SKILL_LIST
   global PRIORITY_EFFECTS_LIST, SKIP_TRAINING_ENERGY, NEVER_REST_ENERGY, SKIP_INFIRMARY_UNLESS_MISSING_ENERGY, PREFERRED_POSITION
   global ENABLE_POSITIONS_BY_RACE, POSITIONS_BY_RACE, POSITION_SELECTION_ENABLED, SLEEP_TIME_MULTIPLIER
-  global WINDOW_NAME, RACE_SCHEDULE, CONFIG_NAME, USE_OPTIMAL_EVENT_CHOICE, EVENT_CHOICES, USE_CLAW_MACHINE, CLAW_1_TIMER, CLAW_2_TIMER, CLAW_3_TIMER
+  global WINDOW_NAME, RACE_SCHEDULE, CONFIG_NAME, USE_OPTIMAL_EVENT_CHOICE, EVENT_CHOICES
 
   config = load_config()
 
@@ -63,16 +63,10 @@ def reload_config():
   POSITION_SELECTION_ENABLED = config["position_selection_enabled"]
   SLEEP_TIME_MULTIPLIER = config["sleep_time_multiplier"]
   WINDOW_NAME = config["window_name"]
-  RACE_SCHEDULE = config["race_schedule"]
+  RACE_SCHEDULE = sort_race_schedule(config["race_schedule"])
   CONFIG_NAME = config["config_name"]
   USE_OPTIMAL_EVENT_CHOICE = config["event"]["use_optimal_event_choice"]
   EVENT_CHOICES = config["event"]["event_choices"]
-  USE_CLAW_MACHINE = config.get("claw_machine", {}).get("use_claw_machine", True) or True
-  CLAW_1_TIMER = config.get("claw_machine", {}).get("claw_1_timer", 1599) or 1599
-  CLAW_2_TIMER = config.get("claw_machine", {}).get("claw_2_timer", 900) or 900
-  CLAW_3_TIMER = config.get("claw_machine", {}).get("claw_3_timer", 599) or 599
-
-
 
 # Get Stat
 def stat_state():
@@ -202,13 +196,23 @@ def check_mood():
 
 # Check turn
 def check_turn():
+    # turn = enhanced_screenshot(constants.TURN_REGION)
+    # turn_text = extract_text(turn)
     turn = capture_region(constants.TURN_REGION)
     turn_text = extract_text_improved(turn)
-
-    if "race" in turn_text.lower():
+    if "Race Day" in turn_text:
         return "Race Day"
 
-    digits_only = re.sub(r"[^\d]", "", turn_text)
+    # sometimes easyocr misreads characters instead of numbers
+    cleaned_text = (
+        turn_text
+        .replace("T", "1")
+        .replace("I", "1")
+        .replace("O", "0")
+        .replace("S", "5")
+    )
+
+    digits_only = re.sub(r"[^\d]", "", cleaned_text)
 
     if digits_only:
       return int(digits_only)
@@ -232,21 +236,9 @@ def check_criteria_detail():
   text = extract_text(img)
   return text
 
-# Get credit from claw event
-def check_credit():
-  img = enhanced_screenshot(constants.CLAW_EVENT_REGION)
-  text = extract_text(img)
-  return text
-
 def check_skill_pts():
   img = enhanced_screenshot(constants.SKILL_PTS_REGION)
   text = extract_number(img)
-  return text
-
-# Get credit from claw event
-def check_credit():
-  img = enhanced_screenshot(constants.CLAW_EVENT_REGION)
-  text = extract_text(img)
   return text
 
 previous_right_bar_match=""
@@ -408,3 +400,18 @@ def debug_window(screen, x=-1400, y=-100):
   cv2.moveWindow("image", x, y)
   cv2.imshow("image", screen)
   cv2.waitKey(0)
+
+def sort_race_schedule(race_schedule):
+    year_order = {
+        "Junior Year": 0,
+        "Classic Year": 1,
+        "Senior Year": 2
+    }
+
+    return sorted(
+        race_schedule,
+        key=lambda race: (
+            year_order.get(race["year"], 999),
+            constants.DATE_ARRAY.index(race["date"]) if race["date"] in constants.DATE_ARRAY else 999
+        )
+    )

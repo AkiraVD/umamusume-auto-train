@@ -13,7 +13,6 @@ SCREEN_MIDDLE_REGION=(125, 300, 1000-125, 800-300)
 SCREEN_TOP_REGION=(125, 0, 1000-125, 300)
 RACE_INFO_TEXT_REGION=(285, 335, 810-285, 370-335)
 RACE_LIST_BOX_REGION=(260, 580, 850-265, 870-580)
-CLAW_EVENT_REGION=(740, 20, 190, 50)
 
 FULL_STATS_STATUS_REGION=(265, 575, 845-265, 940-575)
 FULL_STATS_APTITUDE_REGION=(395, 340, 820-395, 440-340)
@@ -102,3 +101,12 @@ for year, races in RACES.items():
     key = f"{year} {data['date']}"
     race_entry = {"name": name, **data}
     RACE_LOOKUP.setdefault(key, []).append(race_entry)
+
+DATE_ARRAY = [
+    "Early Jan", "Late Jan", "Early Feb", "Late Feb",
+    "Early Mar", "Late Mar", "Early Apr", "Late Apr",
+    "Early May", "Late May", "Early Jun", "Late Jun",
+    "Early Jul", "Late Jul", "Early Aug", "Late Aug",
+    "Early Sep", "Late Sep", "Early Oct", "Late Oct",
+    "Early Nov", "Late Nov", "Early Dec", "Late Dec"
+]

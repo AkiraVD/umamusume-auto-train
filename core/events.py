@@ -3,9 +3,9 @@ import re
 
 import core.state as state
 import utils.constants as constants
-from core.ocr import extract_text
+from core.ocr import extract_text, extract_text_improved
 from utils.log import debug, info, warning, error
-from utils.screenshot import enhanced_screenshot
+from utils.screenshot import enhanced_screenshot, capture_region
 
 def event_choice(event_name):
   threshold = 0.8
@@ -35,8 +35,10 @@ def event_choice(event_name):
     return choice
 
 def get_event_name():
-  img = enhanced_screenshot(constants.EVENT_NAME_REGION)
-  text = extract_text(img)
+  # img = enhanced_screenshot(constants.EVENT_NAME_REGION)
+  # text = extract_text(img)
+  img = capture_region(constants.EVENT_NAME_REGION)
+  text = extract_text_improved(img)
   debug(f"Event name: {text}")
   return text
 

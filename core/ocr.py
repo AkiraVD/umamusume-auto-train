@@ -63,6 +63,8 @@ def extract_text_improved(pil_img: Image.Image) -> str:
     if results:
       all_results.append(results)
 
+  print("Extracted text:", all_results)
+
   # Pick the result array with the highest total confidence
   if all_results:
     best_result_array = max(all_results, key=lambda arr: sum(r[2] for r in arr))

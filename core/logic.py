@@ -223,43 +223,49 @@ def do_something(results):
 
 # helper functions
 def decide_race_for_goal(year, turn, criteria, keywords):
+  criteria_text = criteria or ""
   no_race = False, None
+  any_race = False, "any"
+
   # Stop if Pre-Debut
   if year == "Junior Year Pre-Debut":
     return no_race
   
-    # Stop if have more than 10 turns and doesn't need to rerun Maiden race
-  if turn >= 10 and "Maiden" not in criteria:
+  # Re-run Maiden race asap
+  if "Maiden" in criteria_text:
+    return any_race
+
+  # Stop if have more than 10 turns
+  if turn >= 10:
     return no_race
   
-  criteria_text = criteria or ""
-  if any(word in criteria_text for word in keywords):
-    info("Criteria word found. Trying to find races.")
-    if "Progress" in criteria_text:
-      info("Word \"Progress\" is in criteria text.")
-      # check specialized goal
-      if "G1" in criteria_text or "GI" in criteria_text:
-        info("Word \"G1\" is in criteria text.")
-        race_list = constants.RACE_LOOKUP.get(year, [])
-        if not race_list:
-          return False, None
-        else:
-          best_race = filter_races_by_aptitude(race_list, state.APTITUDES)
-          return True, best_race["name"]
-      else:
-        schedule_race, schedule_turn = get_nearest_scheduled_race()
-        if schedule_race:
-          if schedule_turn == 0:
-            return True, schedule_race
-          else:
-            if schedule_turn < turn:
-              info("Race {schedule_race} is in {schedule_turn} turns, skipping race for now.")
-              return no_race
-        return False, "any"
-    else:
-      # if there's no specialized goal, just do any race
-      return False, "any"
-  return no_race
+  # Stop if no keywords found in criteria
+  if not any(word in criteria_text for word in keywords):
+    return no_race
+  
+  info("Criteria word found. Trying to find races.")
+
+  # Skip racing for fan randomly if already scheduled race within the time frame
+  if "fan" in criteria_text:
+    schedule_race, schedule_turn = get_nearest_scheduled_race(year)
+    if schedule_race and schedule_turn < turn:
+      if schedule_turn == 0:
+        return True, schedule_race["name"]
+      info(f'Race {schedule_race["name"]} is in {schedule_turn} turns, skipping race for now.')
+      return no_race
+
+  # Oguri Special Case:
+  if "Progress" in criteria_text and any(word in criteria_text for word in ["G1", "GI"]):
+    race_list = constants.RACE_LOOKUP.get(year, [])
+    if not race_list:
+      return no_race
+    best_race = filter_races_by_aptitude(race_list, state.APTITUDES)
+    if best_race:
+      return True, best_race["name"]
+    return no_race
+ 
+  # if there's no specialized goal, just do any race
+  return any_race
 
 def filter_races_by_aptitude(race_list, aptitudes):
   GRADE_SCORE = {"a": 2, "b": 1}
@@ -283,9 +289,9 @@ def filter_races_by_aptitude(race_list, aptitudes):
   results.sort(key=lambda x: (x[0], x[1]), reverse=True)
   return results[0][2]
 
-def get_nearest_scheduled_race():
-  year_parts = check_current_year().split(" ")
-  current_year = year_parts[0]
+def get_nearest_scheduled_race(year_text):
+  year_parts = year_text.split(" ")
+  current_year = f"{year_parts[0]} {year_parts[1]}"
   current_date = f"{year_parts[2]} {year_parts[3]}"
   date_index = constants.DATE_ARRAY.index(current_date)
   total_dates = len(constants.DATE_ARRAY)
@@ -298,11 +304,11 @@ def get_nearest_scheduled_race():
 
   current_year_order = year_order[current_year]
 
-  # Flatten sorted races (already in order)
-  all_races = [r for races in state.RACE_SCHEDULE.values() for r in races]
+  print("state.RACE_SCHEDULE", state.RACE_SCHEDULE)
 
   # Find the first race that happens after current date
-  for race in all_races:
+  for race in state.RACE_SCHEDULE:
+    print("race", race)
     race_year_order = year_order[race["year"]]
     race_index = constants.DATE_ARRAY.index(race["date"])
 

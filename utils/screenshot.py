@@ -34,7 +34,7 @@ def capture_region(region=(0, 0, 1920, 1080)) -> Image.Image:
     img_np = np.array(img)
     img_rgb = img_np[:, :, :3][:, :, ::-1]
     return Image.fromarray(img_rgb)
-
+  
 def enhance_image_for_ocr(image: Image.Image, scale: float = 3.0):
   img = np.array(image)
   img = np.pad(img, ((0,0), (0,2), (0,0)), mode='constant', constant_values=150)
